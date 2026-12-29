@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} — BinfGuard{% endblock %}
+
+{% block content %}
+  <div class="breadcrumb"><a href="{{ url_for('index') }}">Dashboard</a> / <strong>{{ title }}</strong></div>
+
+  <div class="page-head">
+    <div>
+      <div class="badge-row" style="margin-bottom:0.35rem;">
+        {% if mode == 'vuln' %}
+          <span class="badge badge-vuln">Vulnerable</span><span class="badge badge-neutral">POST /login-vuln</span>
+        {% else %}
+          <span class="badge badge-safe">Remediated</span><span class="badge badge-neutral">POST /login-safe</span>
+        {% endif %}
+      </div>
+      <h1>{{ title }}</h1>
+      <p>{{ "Raw SQL string concatenation — bypass & error demo." if mode == "vuln" else "Parameterized query, salted hash & rate limiting." }}</p>
+    </div>
+    <div class="mode-switch">
+      <a href="{{ url_for('login_vuln') }}" class="{% if mode == 'vuln' %}active-vuln{% endif %}">Vulnerable</a>
+      <a href="{{ url_for('login_safe') }}" class="{% if mode == 'safe' %}active-safe{% endif %}">Safe</a>
+    </div>
+  </div>
+
+  <div class="split-layout">
+    <section class="card">
+      {% if mode == 'vuln' %}
+        <div class="alert alert-warn"><strong>Lab Only:</strong> Intentionally vulnerable to SQL injection.</div>
+      {% else %}
+        <div class="alert alert-safe"><strong>Protected:</strong> Bound <code>?</code> parameters + <code>check_password_hash()</code>.</div>
+      {% endif %}
+
+      {% if user %}
+        <div class="alert alert-safe" style="display:block;">
+          <strong>Authentication Succeeded</strong>
+          <div class="auth-meta">
+            <div class="auth-meta-item"><span>Full Name</span><strong>{{ user.full_name }}</strong></div>
+            <div class="auth-meta-item"><span>Username</span><code>{{ user.username }}</code></div>
+            <div class="auth-meta-item"><span>Role</span><span class="badge badge-primary">{{ user.role }}</span></div>
+          </div>
+        </div>
+      {% endif %}
+
+      {% if error %}
+        <div class="alert alert-danger" role="alert"><strong>{{ error }}</strong></div>
+      {% endif %}
+
+      <form id="login-form" method="post" action="{{ action_url }}" autocomplete="off">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" value="{{ username }}" placeholder="alice or ' OR '1'='1">
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="Enter password">
+        <div class="btn-row">
+          <button class="btn {% if mode == 'vuln' %}btn-danger{% else %}btn-safe{% endif %}" type="submit">
+            {{ "Sign In (Vulnerable)" if mode == "vuln" else "Sign In (Safe)" }}
+          </button>
+          <a class="btn btn-secondary" href="{{ url_for('login_safe' if mode == 'vuln' else 'login_vuln') }}">
+            Switch Mode
+          </a>
+        </div>
+      </form>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h3>Query Transparency</h3>
+        <div class="sql-viewer">
+          <div class="sql-viewer-bar"><span>SQLite Statement</span><span>{{ "RAW" if mode == "vuln" else "PARAM" }}</span></div>
+          <pre>{{ executed_query or "-- Submit form to inspect query." }}</pre>
+        </div>
+        {% if sql_error %}
+          <div class="sql-viewer sql-viewer-error" style="margin-bottom:0;">
+            <div class="sql-viewer-bar"><span>SQLite Error</span><span>DISCLOSED</span></div>
+            <pre>{{ sql_error }}</pre>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <h3 style="margin-bottom:0.55rem;">Quick Inputs</h3>
+        <div class="chip-group">
+          <button type="button" class="chip chip-vuln" data-user="' OR '1'='1" data-pass="' OR '1'='1">Bypass: <code>' OR '1'='1</code></button>
+          <button type="button" class="chip chip-vuln" data-user="' OR '1'='1' --" data-pass="anything">Comment: <code>--</code></button>
+          <button type="button" class="chip chip-vuln" data-user="'" data-pass="x">Error: <code>'</code></button>
+          <button type="button" class="chip" data-user="alice" data-pass="AlicePass#1">Valid: <code>alice</code></button>
+          <button type="button" class="chip" data-user="admin" data-pass="AdminLab8!2026">Admin: <code>admin</code></button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    document.querySelectorAll('.chip[data-user]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.getElementById('username').value = btn.getAttribute('data-user');
+        document.getElementById('password').value = btn.getAttribute('data-pass');
+      });
+    });
+  </script>
+{% endblock %}

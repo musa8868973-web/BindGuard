@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Product Search — BinfGuard{% endblock %}
+
+{% block content %}
+  <div class="breadcrumb"><a href="{{ url_for('index') }}">Dashboard</a> / <strong>Product Search</strong></div>
+
+  <div class="page-head">
+    <div>
+      <div class="badge-row" style="margin-bottom:0.35rem;">
+        <span class="badge {% if mode == 'vuln' %}badge-vuln{% else %}badge-safe{% endif %}">{{ "Vulnerable" if mode == "vuln" else "Safe" }}</span>
+        <span class="badge badge-neutral">GET /search?mode={{ mode }}</span>
+      </div>
+      <h1>Product Search</h1>
+      <p>GET parameter SQLi lab for manual testing and OWASP ZAP fuzzing.</p>
+    </div>
+    <div class="mode-switch">
+      <a href="{{ url_for('search', mode='safe', q=q) }}" class="{% if mode == 'safe' %}active-safe{% endif %}">Safe</a>
+      <a href="{{ url_for('search', mode='vuln', q=q) }}" class="{% if mode == 'vuln' %}active-vuln{% endif %}">Vulnerable</a>
+    </div>
+  </div>
+
+  <section class="card">
+    <form method="get" action="{{ url_for('search') }}">
+      <div class="form-grid">
+        <div>
+          <label for="q">Search term</label>
+          <input id="q" name="q" type="text" value="{{ q }}" placeholder="Security or ' OR '1'='1">
+        </div>
+        <div>
+          <label for="mode">Mode</label>
+          <select id="mode" name="mode">
+            <option value="safe" {% if mode == 'safe' %}selected{% endif %}>Safe (Parameterized)</option>
+            <option value="vuln" {% if mode == 'vuln' %}selected{% endif %}>Vulnerable (Raw)</option>
+          </select>
+        </div>
+        <button class="btn {% if mode == 'vuln' %}btn-danger{% else %}btn-teal{% endif %}" type="submit" style="height:40px;">Search</button>
+      </div>
+    </form>
+    <div class="chip-group" style="margin-top:0.8rem;">
+      {% set sqli_tautology = "' OR '1'='1" %}
+      {% set sqli_quote = "'" %}
+      <a class="chip" href="{{ url_for('search', mode=mode, q='Security') }}"><code>Security</code></a>
+      <a class="chip" href="{{ url_for('search', mode=mode, q='USB') }}"><code>USB</code></a>
+      <a class="chip chip-vuln" href="{{ url_for('search', mode=mode, q=sqli_tautology) }}">Tautology: <code>' OR '1'='1</code></a>
+      <a class="chip chip-vuln" href="{{ url_for('search', mode=mode, q=sqli_quote) }}">Error: <code>'</code></a>
+      <a class="chip" href="{{ url_for('search', mode=mode, q='') }}">All</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 style="margin:0;">Query Transparency</h3>
+      <span class="badge {% if mode == 'vuln' %}badge-vuln{% else %}badge-safe{% endif %}">{{ "Raw" if mode == "vuln" else "Parameterized" }}</span>
+    </div>
+    <div class="sql-viewer" style="margin-bottom:{% if sql_error %}0.75rem{% else %}0{% endif %};">
+      <div class="sql-viewer-bar"><span>SQLite Statement</span><span>MODE={{ mode | upper }}</span></div>
+      <pre>{{ executed_query }}</pre>
+    </div>
+    {% if sql_error %}
+      <div class="sql-viewer sql-viewer-error" style="margin-bottom:0;">
+        <div class="sql-viewer-bar"><span>SQLite Error</span><span>ERROR</span></div>
+        <pre>{{ sql_error }}</pre>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 style="margin:0;">Results</h3>
+      <span class="badge badge-primary">{{ products | length }} record{{ '' if (products | length) == 1 else 's' }}</span>
+    </div>
+    {% if products %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Product</th><th>Category</th><th>Price</th><th>Description</th></tr></thead>
+          <tbody>
+            {% for p in products %}
+              <tr>
+                <td class="mono muted">#{{ p.id }}</td>
+                <td><strong>{{ p.name }}</strong></td>
+                <td><span class="badge badge-neutral">{{ p.category }}</span></td>
+                <td class="mono">${{ "%.2f"|format(p.price) }}</td>
+                <td class="muted">{{ p.description }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No products matched.</div>
+    {% endif %}
+  </section>
+{% endblock %}

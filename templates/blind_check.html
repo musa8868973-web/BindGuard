@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Blind SQLi — BinfGuard{% endblock %}
+
+{% block content %}
+  <div class="breadcrumb"><a href="{{ url_for('index') }}">Dashboard</a> / <strong>Blind SQLi</strong></div>
+
+  <div class="page-head">
+    <div>
+      <div class="badge-row" style="margin-bottom:0.35rem;">
+        <span class="badge {% if mode == 'vuln' %}badge-vuln{% else %}badge-safe{% endif %}">{{ "Vulnerable" if mode == "vuln" else "Safe" }}</span>
+        <span class="badge badge-neutral">GET /blind-check?mode={{ mode }}</span>
+      </div>
+      <h1>Boolean Oracle Check</h1>
+      <p>True/false blind SQLi oracle vs. parameterized existence check.</p>
+    </div>
+    <div class="mode-switch">
+      <a href="{{ url_for('blind_check', mode='safe', username=username) }}" class="{% if mode == 'safe' %}active-safe{% endif %}">Safe</a>
+      <a href="{{ url_for('blind_check', mode='vuln', username=username) }}" class="{% if mode == 'vuln' %}active-vuln{% endif %}">Vulnerable</a>
+    </div>
+  </div>
+
+  <section class="card">
+    <form method="get" action="{{ url_for('blind_check') }}">
+      <div class="form-grid">
+        <div>
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" value="{{ username }}" placeholder="alice or admin' AND 1=1 --">
+        </div>
+        <div>
+          <label for="mode">Mode</label>
+          <select id="mode" name="mode">
+            <option value="safe" {% if mode == 'safe' %}selected{% endif %}>Safe (Parameterized)</option>
+            <option value="vuln" {% if mode == 'vuln' %}selected{% endif %}>Vulnerable (Oracle)</option>
+          </select>
+        </div>
+        <button class="btn {% if mode == 'vuln' %}btn-danger{% else %}btn-teal{% endif %}" type="submit" style="height:40px;">Check</button>
+      </div>
+    </form>
+    <div class="chip-group" style="margin-top:0.8rem;">
+      {% set blind_true = "admin' AND 1=1 --" %}
+      {% set blind_false = "admin' AND 1=2 --" %}
+      <a class="chip" href="{{ url_for('blind_check', mode=mode, username='alice') }}"><code>alice</code></a>
+      <a class="chip chip-vuln" href="{{ url_for('blind_check', mode=mode, username=blind_true) }}">TRUE: <code>admin' AND 1=1 --</code></a>
+      <a class="chip chip-vuln" href="{{ url_for('blind_check', mode=mode, username=blind_false) }}">FALSE: <code>admin' AND 1=2 --</code></a>
+    </div>
+  </section>
+
+  {% if exists is not none %}
+    <div class="alert {% if exists %}alert-safe{% else %}alert-info{% endif %}" role="status">
+      <strong>{{ "Oracle Result (TRUE):" if exists else "Oracle Result (FALSE):" }}</strong>
+      {{ "User record exists." if exists else "No matching record." }}
+    </div>
+  {% endif %}
+
+  {% if executed_query %}
+    <section class="card">
+      <div class="card-header">
+        <h3 style="margin:0;">Query Transparency</h3>
+        <span class="badge {% if mode == 'vuln' %}badge-vuln{% else %}badge-safe{% endif %}">{{ "Raw" if mode == "vuln" else "Parameterized" }}</span>
+      </div>
+      <div class="sql-viewer" style="margin-bottom:{% if sql_error %}0.75rem{% else %}0{% endif %};">
+        <div class="sql-viewer-bar"><span>SQLite Statement</span><span>MODE={{ mode | upper }}</span></div>
+        <pre>{{ executed_query }}</pre>
+      </div>
+      {% if sql_error %}
+        <div class="sql-viewer sql-viewer-error" style="margin-bottom:0;">
+          <div class="sql-viewer-bar"><span>SQLite Error</span><span>ERROR</span></div>
+          <pre>{{ sql_error }}</pre>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

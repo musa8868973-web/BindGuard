@@ -1,0 +1,178 @@
+========================================================================
+CASE: GET / (baseline headers check)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 39412
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+  Vary: Cookie
+  Set-Cookie: session=eyJfY3NyZl90b2tlbiI6IlJpbWk4anVTRDNGWHlaLWc2NXZoZUtsaVlES2NDMWRwNDFRZFFiOEJmZ2MifQ.azMiJQ.g62lNRa9uHGCmMiuRJMLZPdw0pA; HttpOnly; Path=/; SameSite=Lax
+MATCHED EVIDENCE MARKERS: ['BinfGuard', 'admin', 'alice', 'bob']
+
+MISSING SECURITY HEADERS ON /: []
+
+========================================================================
+CASE: POST /login-vuln | username=' OR '1'='1 | password=' OR '1'='1 (Lab Manual Auth Bypass)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 33264
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+  Vary: Cookie
+MATCHED EVIDENCE MARKERS: ['Authentication Succeeded', 'Lab Administrator', 'admin']
+
+========================================================================
+CASE: POST /login-vuln | username=' OR '1'='1' -- | password=anything (Comment Auth Bypass)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 33261
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+  Vary: Cookie
+MATCHED EVIDENCE MARKERS: ['Authentication Succeeded', 'Lab Administrator', 'admin']
+
+========================================================================
+CASE: POST /login-vuln | username=' | password=x (Unusual Response / SQL Error)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 33119
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+  Vary: Cookie
+MATCHED EVIDENCE MARKERS: ['OperationalError', 'A database error occurred']
+
+========================================================================
+CASE: POST /login-safe | username=' OR '1'='1 | password=' OR '1'='1 (Lab Manual Payload Blocked)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 32859
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+  Vary: Cookie
+MATCHED EVIDENCE MARKERS: ['Invalid username or password.']
+
+========================================================================
+CASE: POST /login-safe | username=' OR '1'='1' -- | password=anything (Remediation Block)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 32867
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+  Vary: Cookie
+MATCHED EVIDENCE MARKERS: ['Invalid username or password.']
+
+========================================================================
+CASE: POST /login-safe | username=alice | password=AlicePass#1 (Legitimate Login)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 33204
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+  Vary: Cookie
+MATCHED EVIDENCE MARKERS: ['Authentication Succeeded', 'Alice Rahman']
+
+========================================================================
+CASE: GET /search?mode=vuln&q=' OR '1'='1 (Vulnerable Search Dump)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 34725
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+MATCHED EVIDENCE MARKERS: ['6 records']
+
+========================================================================
+CASE: GET /search?mode=safe&q=' OR '1'='1 (Safe Search Literal Match)
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 32239
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+MATCHED EVIDENCE MARKERS: ['0 records']
+
+========================================================================
+CASE: GET /union-lookup?mode=vuln&id=0 UNION SELECT id, username, role FROM users
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 32824
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+MATCHED EVIDENCE MARKERS: ['admin', 'alice']
+
+========================================================================
+CASE: GET /union-lookup?mode=safe&id=0 UNION SELECT id, username, role FROM users
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 32313
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+MATCHED EVIDENCE MARKERS: ['Product ID must be a valid integer.']
+
+========================================================================
+CASE: GET /blind-check?mode=vuln&username=admin' AND 1=1 --
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 32081
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+MATCHED EVIDENCE MARKERS: ['Oracle Result (TRUE)']
+
+========================================================================
+CASE: GET /blind-check?mode=safe&username=admin' AND 1=1 --
+STATUS: 200
+HEADERS:
+  Content-Type: text/html; charset=utf-8
+  Content-Length: 32054
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Server: lab8
+MATCHED EVIDENCE MARKERS: ['Oracle Result (FALSE)']

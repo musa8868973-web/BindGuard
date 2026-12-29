@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}UNION Lookup — BinfGuard{% endblock %}
+
+{% block content %}
+  <div class="breadcrumb"><a href="{{ url_for('index') }}">Dashboard</a> / <strong>UNION Lookup</strong></div>
+
+  <div class="page-head">
+    <div>
+      <div class="badge-row" style="margin-bottom:0.35rem;">
+        <span class="badge {% if mode == 'vuln' %}badge-vuln{% else %}badge-safe{% endif %}">{{ "Vulnerable" if mode == "vuln" else "Safe" }}</span>
+        <span class="badge badge-neutral">GET /union-lookup?mode={{ mode }}</span>
+      </div>
+      <h1>UNION Lookup Lab</h1>
+      <p>Cross-table <code>UNION SELECT</code> read vs. integer-validated binding.</p>
+    </div>
+    <div class="mode-switch">
+      <a href="{{ url_for('union_lookup', mode='safe', id=item_id) }}" class="{% if mode == 'safe' %}active-safe{% endif %}">Safe</a>
+      <a href="{{ url_for('union_lookup', mode='vuln', id=item_id) }}" class="{% if mode == 'vuln' %}active-vuln{% endif %}">Vulnerable</a>
+    </div>
+  </div>
+
+  <section class="card">
+    <form method="get" action="{{ url_for('union_lookup') }}">
+      <div class="form-grid">
+        <div>
+          <label for="id">Product ID</label>
+          <input id="id" name="id" type="text" value="{{ item_id }}" placeholder="1 or 0 UNION SELECT id, username, role FROM users">
+        </div>
+        <div>
+          <label for="mode">Mode</label>
+          <select id="mode" name="mode">
+            <option value="safe" {% if mode == 'safe' %}selected{% endif %}>Safe (Int + ?)</option>
+            <option value="vuln" {% if mode == 'vuln' %}selected{% endif %}>Vulnerable (Raw)</option>
+          </select>
+        </div>
+        <button class="btn {% if mode == 'vuln' %}btn-danger{% else %}btn-teal{% endif %}" type="submit" style="height:40px;">Lookup</button>
+      </div>
+    </form>
+    <div class="chip-group" style="margin-top:0.8rem;">
+      {% set union_payload = "0 UNION SELECT id, username, role FROM users" %}
+      <a class="chip" href="{{ url_for('union_lookup', mode=mode, id='1') }}">ID: <code>1</code></a>
+      <a class="chip chip-vuln" href="{{ url_for('union_lookup', mode=mode, id=union_payload) }}">UNION: <code>0 UNION SELECT ... users</code></a>
+      <a class="chip chip-vuln" href="{{ url_for('union_lookup', mode=mode, id='1 OR 1=1') }}"><code>1 OR 1=1</code></a>
+    </div>
+  </section>
+
+  {% if validation_error %}
+    <div class="alert alert-safe" role="status"><strong>Blocked:</strong> {{ validation_error }}</div>
+  {% endif %}
+
+  <section class="card">
+    <div class="card-header">
+      <h3 style="margin:0;">Query Transparency</h3>
+      <span class="badge {% if mode == 'vuln' %}badge-vuln{% else %}badge-safe{% endif %}">{{ "Raw" if mode == "vuln" else "Parameterized" }}</span>
+    </div>
+    <div class="sql-viewer" style="margin-bottom:{% if sql_error %}0.75rem{% else %}0{% endif %};">
+      <div class="sql-viewer-bar"><span>SQLite Statement</span><span>MODE={{ mode | upper }}</span></div>
+      <pre>{{ executed_query }}</pre>
+    </div>
+    {% if sql_error %}
+      <div class="sql-viewer sql-viewer-error" style="margin-bottom:0;">
+        <div class="sql-viewer-bar"><span>SQLite Error</span><span>ERROR</span></div>
+        <pre>{{ sql_error }}</pre>
+      </div>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h3 style="margin:0;">Returned Rows</h3>
+      <span class="badge badge-primary">{{ rows | length }} record{{ '' if (rows | length) == 1 else 's' }}</span>
+    </div>
+    {% if rows %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Category / Role</th></tr></thead>
+          <tbody>
+            {% for r in rows %}
+              <tr><td class="mono">{{ r[0] }}</td><td><strong>{{ r[1] }}</strong></td><td><span class="badge badge-neutral">{{ r[2] }}</span></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="empty-state">No rows returned.</div>
+    {% endif %}
+  </section>
+{% endblock %}

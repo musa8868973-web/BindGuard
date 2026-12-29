@@ -1,0 +1,52 @@
+name: OWASP ZAP Baseline (Manual)
+
+on:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: "Target URL (must be an authorized local/ephemeral lab instance)"
+        required: true
+        default: "http://127.0.0.1:5000"
+
+permissions:
+  contents: read
+
+jobs:
+  zap-baseline:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install runtime dependencies
+        run: pip install -r requirements.txt
+
+      - name: Start local Lab 8 server (loopback only)
+        run: |
+          nohup python app.py > /tmp/lab8.log 2>&1 &
+          sleep 3
+          curl -sf http://127.0.0.1:5000/ > /dev/null
+
+      - name: Run OWASP ZAP Baseline Scan
+        uses: zaproxy/action-baseline@v0.12.0
+        with:
+          target: ${{ inputs.target_url }}
+          cmd_options: "-a"
+          fail_action: false
+          allow_issue_writing: false
+
+      - name: Upload ZAP report artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: zap-baseline-report
+          path: |
+            report_html.html
+            report_json.json
+            report_md.md

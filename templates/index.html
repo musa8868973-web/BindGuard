@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}BinfGuard — Dashboard{% endblock %}
+
+{% block content %}
+  {% if message %}
+    <div class="alert alert-safe" role="status"><strong>Updated:</strong> {{ message }}</div>
+  {% endif %}
+  {% if error_message %}
+    <div class="alert alert-danger" role="alert"><strong>Denied:</strong> {{ error_message }}</div>
+  {% endif %}
+
+  <section class="hero">
+    <svg class="hero-art" viewBox="0 0 520 300" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <defs>
+        <radialGradient id="shieldGlow" cx="62%" cy="46%" r="48%">
+          <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.32"/>
+          <stop offset="100%" stop-color="#051c22" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="waveLine" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#14b8a6" stop-opacity="0"/>
+          <stop offset="55%" stop-color="#2dd4bf" stop-opacity="0.45"/>
+          <stop offset="100%" stop-color="#14b8a6" stop-opacity="0.08"/>
+        </linearGradient>
+      </defs>
+      <rect width="520" height="300" fill="url(#shieldGlow)"/>
+      <g fill="none" stroke="url(#waveLine)" stroke-width="1.4">
+        <path d="M0 245 Q 170 215, 310 155 T 520 85"/>
+        <path d="M20 270 Q 190 230, 330 175 T 520 115"/>
+        <path d="M40 295 Q 210 250, 360 195 T 520 150"/>
+        <path d="M0 215 Q 150 185, 290 125 T 520 50" opacity="0.55"/>
+      </g>
+      <g transform="translate(320 142)">
+        <path d="M0-92 L72-62 V8 C72 56 38 86 0 100 C-38 86 -72 56 -72 8 V-62 Z"
+              fill="rgba(20,184,166,0.12)" stroke="#2dd4bf" stroke-width="2.2"/>
+        <path d="M0-74 L56-50 V6 C56 44 29 69 0 80 C-29 69 -56 44 -56 6 V-50 Z"
+              fill="rgba(10,75,79,0.55)" stroke="rgba(45,212,191,0.45)" stroke-width="1.2"/>
+        <rect x="-24" y="-6" width="48" height="38" rx="8" fill="#14b8a6" opacity="0.92"/>
+        <path d="M-13-6 V-20 A13 13 0 0 1 13 -20 V-6" fill="none" stroke="#99f6e4" stroke-width="4.5" stroke-linecap="round"/>
+        <circle cx="0" cy="11" r="4.5" fill="#052329"/>
+        <rect x="-2" y="13" width="4" height="10" rx="2" fill="#052329"/>
+      </g>
+    </svg>
+
+    <div class="hero-inner">
+      <div class="hero-eyebrow">CS291 · Laboratory Exercise 08</div>
+      <h1>BinfGuard SQLi &amp; OWASP ZAP <span>Workbench</span></h1>
+      <p>Side-by-side vulnerable and remediated Flask endpoints for controlled SQL injection testing, scanning, and verification.</p>
+      <div class="btn-row">
+        <a class="btn btn-teal" href="{{ url_for('login_vuln') }}">Launch Vulnerable Login →</a>
+        <a class="btn btn-ghost" href="{{ url_for('login_safe') }}">Safe Login</a>
+        <a class="btn btn-ghost" href="{{ url_for('search', mode='safe', q='Security') }}">Product Search</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="kpi-strip" aria-label="Workspace metrics">
+    <div class="kpi-box">
+      <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></div>
+      <div><div class="kpi-label">Demo Accounts</div><div class="kpi-value">{{ user_count }}</div></div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+      <div><div class="kpi-label">Catalog Items</div><div class="kpi-value">{{ product_count }}</div></div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 12 2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg></div>
+      <div><div class="kpi-label">Test Endpoints</div><div class="kpi-value">6</div></div>
+    </div>
+    <div class="kpi-box">
+      <div class="kpi-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></div>
+      <div><div class="kpi-label">Active Database</div><div class="kpi-value-mono">lab8.db (SQLite)</div></div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2v6l-5.5 9.5A2 2 0 0 0 6.2 20h11.6a2 2 0 0 0 1.7-2.5L14 8V2"/><line x1="8" y1="2" x2="16" y2="2"/></svg> Interactive Experiment Modules</h2>
+    <span class="line"></span>
+    <span class="cap">Compare attack vs. fix</span>
+  </div>
+
+  <div class="grid">
+    <article class="module-card mc-red">
+      <div class="badge-row"><span class="badge badge-vuln">Vulnerable</span><span class="badge badge-neutral">POST</span></div>
+      <h3>Login — SQL Concatenation</h3>
+      <p>Raw string interpolation demonstrating auth bypass and error disclosure.</p>
+      <div class="mc-foot"><span class="mc-tag">Vulnerable by Design</span><a class="btn btn-danger btn-sm" href="{{ url_for('login_vuln') }}">Open Login →</a></div>
+    </article>
+
+    <article class="module-card mc-green">
+      <div class="badge-row"><span class="badge badge-safe">Remediated</span><span class="badge badge-neutral">POST</span></div>
+      <h3>Login — Parameterized Query</h3>
+      <p>Bound <code>?</code> queries, salted hashes, CSRF, and rate limiting.</p>
+      <div class="mc-foot"><span class="mc-tag">Secure &amp; Safe</span><a class="btn btn-safe btn-sm" href="{{ url_for('login_safe') }}">Open Login →</a></div>
+    </article>
+
+    <article class="module-card mc-blue">
+      <div class="badge-row"><span class="badge badge-primary">GET Fuzzing</span><span class="badge badge-neutral">GET</span></div>
+      <h3>Product Search Catalog</h3>
+      <p>Dual-mode <code>?q=</code> search for ZAP fuzzing and tautology tests.</p>
+      <div class="mc-foot"><span class="mc-tag">Search Module</span><a class="btn btn-teal btn-sm" href="{{ url_for('search', mode='safe', q='Security') }}">Safe Mode →</a></div>
+    </article>
+
+    <article class="module-card mc-cyan">
+      <div class="badge-row"><span class="badge badge-primary">UNION SQLi</span><span class="badge badge-neutral">GET</span></div>
+      <h3>UNION-Based Data Extraction</h3>
+      <p>Cross-table <code>UNION SELECT</code> read vs. integer-validated binding.</p>
+      <div class="mc-foot"><span class="mc-tag">Data Extraction</span><a class="btn btn-teal btn-sm" href="{{ url_for('union_lookup', mode='safe', id='1') }}">Lookup →</a></div>
+    </article>
+
+    <article class="module-card mc-amber">
+      <div class="badge-row"><span class="badge badge-amber">Blind SQLi</span><span class="badge badge-neutral">GET</span></div>
+      <h3>Boolean Oracle Check</h3>
+      <p>True/false existence oracle neutralized by parameterized lookup.</p>
+      <div class="mc-foot"><span class="mc-tag">Boolean Logic</span><a class="btn btn-teal btn-sm" href="{{ url_for('blind_check', mode='safe', username='alice') }}">Check →</a></div>
+    </article>
+  </div>
+
+  <div class="section-head">
+    <h2><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Recommended Lab Methodology</h2>
+    <span class="line"></span>
+    <span class="cap">4-step workflow</span>
+  </div>
+
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">1</div>
+      <h4>Automated Discovery</h4>
+      <p>Spider &amp; active scan with OWASP ZAP.</p>
+      <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83"/></svg></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">2</div>
+      <h4>Manual Verification</h4>
+      <p>Test auth bypass &amp; tautology payloads.</p>
+      <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="12" rx="2"/><line x1="2" y1="20" x2="22" y2="20"/></svg></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">3</div>
+      <h4>Error Analysis</h4>
+      <p>Inspect raw SQLite error disclosures.</p>
+      <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg></div>
+    </div>
+    <div class="step-card">
+      <div class="step-num">4</div>
+      <h4>Remediation Proof</h4>
+      <p>Confirm payloads fail on safe routes.</p>
+      <div class="step-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <div><h3 style="margin:0;">Synthetic Demo Credentials</h3></div>
+      <form class="inline-form" method="post" action="{{ url_for('reset_db') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-secondary btn-sm" type="submit">Reset &amp; Reseed DB</button>
+      </form>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Username</th><th>Password</th><th>Role</th></tr></thead>
+        <tbody>
+          <tr><td><code>admin</code></td><td><code>AdminLab8!2026</code></td><td><span class="badge badge-primary">admin</span></td></tr>
+          <tr><td><code>alice</code></td><td><code>AlicePass#1</code></td><td><span class="badge badge-neutral">user</span></td></tr>
+          <tr><td><code>bob</code></td><td><code>BobPass#2</code></td><td><span class="badge badge-neutral">user</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
